@@ -7,4 +7,5 @@
   submission       submission of a request file to the OpenAI Batch API
   retrieval        download and reading of the batch outputs
   analysis         scores, human agreement, significance, costs, figures
+  release          the files of data/, in three formats
 """

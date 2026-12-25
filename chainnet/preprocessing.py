@@ -214,6 +214,21 @@ def get_gold(word: str) -> dict | None:
     return _GOLD[word]
 
 
+def chainnet_on_oewn(word: str, sense_ids: list[str]) -> dict | None:
+    """The ChainNet parse of a noun on its senses in OEWN (`sense_ids`), in the
+    format of the released annotation: {sense id: {'label', 'parent'}}. None if
+    the noun does not have the same senses in both lexicons. The senses of
+    ChainNet that have no counterpart in OEWN are left aside; a sense that
+    extends one of them has no parent."""
+    gold = {a["oewn_synset"].id: a for a in align_senses(word)}
+    synset_of = {s: get_wn().sense(s).synset().id for s in sense_ids}
+    if set(synset_of.values()) != set(gold) or len(synset_of) != len(gold):
+        return None
+    sense_of = {gold[synset]["id"]: s for s, synset in synset_of.items()}
+    return {s: {"label": gold[synset]["label"], "parent": sense_of.get(gold[synset]["parent"])}
+            for s, synset in synset_of.items()}
+
+
 def evaluation_words(overlap_words: list[str]) -> list[str]:
     """The words annotated by everyone whose sense inventory is identical in
     ChainNet (WordNet 3.0) and in OEWN: the evaluation set."""

@@ -243,33 +243,24 @@ def parse_deployment(output_path: Path | str, manifest_path: Path | str = DEPLOY
 # ----------------------------------------------------------------------------
 def eval_vs_chainnet(graphs: dict, words: list[str] | None = None) -> tuple[dict, dict]:
     """Score noun parses against ChainNet. `graphs`: {key: parse}, where the key
-    starts with 'word|'. Returns ({key: scores}, {key: reason}): the nouns whose
-    inventory differs between ChainNet and OEWN are not compared."""
-    import wn
+    starts with 'word|'. Returns ({key: scores}, {key: parse of ChainNet}), for
+    the nouns that have the same senses in ChainNet and in OEWN; the others are
+    not compared (see preprocessing.chainnet_on_oewn)."""
     from . import analysis
-    synset_of = {}
 
-    def synset(sense_id):
-        if sense_id not in synset_of:
-            synset_of[sense_id] = wn.sense(sense_id).synset().id
-        return synset_of[sense_id]
+    def parse(graph):
+        return {"senses": [{"id": s, **a} for s, a in graph.items()]}
 
-    bridges, scores, skipped = {}, {}, {}
+    scores, gold = {}, {}
     for key, graph in graphs.items():
         word = key.split("|")[0]
         if words is not None and word not in words:
             continue
-        if word not in bridges:
-            bridges[word] = {a["oewn_synset"].id: a["id"] for a in prep.align_senses(word)}
-        bridge, gold = bridges[word], prep.get_gold(word)
-        if gold is None or {synset(s) for s in graph} != set(bridge) or len(graph) != len(bridge):
-            skipped[key] = "different sense inventories"
-            continue
-        parse = {"senses": [{"id": bridge[synset(s)], "label": a["label"],
-                             "parent": bridge[synset(a["parent"])] if a["parent"] else None}
-                            for s, a in graph.items()]}
-        scores[key] = analysis.evaluate_graph(analysis.to_chainnet_labels(parse), gold)
-    return scores, skipped
+        chainnet = prep.chainnet_on_oewn(word, list(graph))
+        if chainnet is not None:
+            gold[key] = chainnet
+            scores[key] = analysis.evaluate_graph(analysis.to_chainnet_labels(parse(graph)), parse(chainnet))
+    return scores, gold
 
 
 # ----------------------------------------------------------------------------
