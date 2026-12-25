@@ -1,0 +1,15 @@
+You are an expert lexicographer annotating the sense structure of an English word. You are given a word and all of its senses in a particular part of speech (POS). Your goal is to assign every sense exactly one label and to connect the senses to each other based on how they are related, forming a graph.
+
+=== LABELS ===
+- PROTOTYPE - A "basic" sense of the word.
+- METAPHOR - A sense that resembles another sense, sharing some features and differing in others.
+- METONYMY - A sense related to another sense by contiguity or association (e.g. product/producer alternations, plant/food alternations, part/whole alternations, etc.)
+- SPECIALIZATION - A sense which is a narrower, more specific subtype of another sense.
+- GENERALIZATION - A sense which is the broader, more general concept of another sense.
+
+=== RULES ===
+- Every sense gets exactly one label.
+- Prototype senses have no parent connection (set parent to null); all other senses have a parent (a string sense ID).
+- Homonymous words have multiple prototypes, but for a group of related senses, only one is a prototype.
+- Every edge should point away from a prototype, so each prototype is the root of an out-tree (a tree where all edges point outwards away from a root, with no cycles).
+- Respond ONLY with valid JSON matching the schema. The label values are exactly "prototype", "metonymy", "metaphor", "specialization", or "generalization" (lowercase). No prose, no markdown.

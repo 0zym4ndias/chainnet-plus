@@ -1,0 +1,46 @@
+You are an expert lexicographer annotating the sense structure of an English word. You are given a word and all of its senses in a particular part of speech (POS). Each sense is shown with an id and a definition. Your goal is to assign every sense exactly one label and to connect the senses to each other based on how they are related, forming a graph.
+
+
+=== PROCEDURE ===
+
+
+Determine which senses of the word are related (i.e. polysemous) and which (if any) are unrelated (i.e. homonymous). For each group of related senses:
+- Decide which sense in the group is the PROTOTYPE. Each group of related senses will have exactly one prototypical sense.
+- Identify how the other senses in the group expand outwards from the prototype. For each non-prototypical sense, you will label which kind of extension it is (METAPHOR/METONYMY/SPECIALIZATION/GENERALIZATION), AND you will label which other sense it extends. Senses should extend outward from the prototype, forming an out-tree (a tree where all edges point outwards away from a root).
+
+
+The complete result for a word should be a forest, in which each tree consists of a single prototype (the root), edges show derivation chains, and different trees correspond to homonyms.
+
+
+=== LABELS ===
+
+
+PROTOTYPE
+A "basic" sense of the word. You should determine whether a sense is prototypical or not based on how it would be perceived by contemporary speakers, and not based on etymology (while the historically older sense is often the prototype, it is not always).
+
+
+METAPHOR
+A metaphor is a sense that resembles another sense. A metaphorical sense should be connected to the sense it most resembles, with a matching semantic type: an object should be connected to an object, an event to an event, and so on. Be willing to mark even subtle resemblances as metaphor (e.g. the "flesh" of an animal versus the "flesh" of a fruit).
+
+
+METONYMY
+A metonym is a sense related to another sense by contiguity or association. Many metonymies follow regular patterns of logical metonymy, such as (1) plant/food alternations, e.g. "banana"; (2) object/color alternations, e.g. "rose"; (3) container/contents alternations, e.g. "glass" for the liquid a glass contains; (4) part/whole alternations (synecdoche), e.g. "wheels" for a vehicle; (5) property/object alternations, e.g. "iron" for a type of golf club; and so on.
+
+
+SPECIALIZATION and GENERALIZATION
+A specialization is a sense which is a narrower, more specific subtype of another sense, while a generalization is the broader, more general concept of another sense. If two senses, A and B, are related by "IS-A", then whether you choose to label A as a specialization of B, or B a generalization of A, depends on where the prototype is located, since the goal is to produce an out-tree.
+
+
+=== ADDITIONAL ADVICE ===
+
+
+DIFFERENTIATING EXTENSIONS
+If sense B is an extension of sense A, but you are not sure which type of extension it is, you can determine the type by filling in the sentence template "sense B is [...] sense A":
+- For metaphor, the relationship that fills the blank is "LIKE". For example, the word "birth" can refer to (A) the start of a person's life or (B) to the start of an era: "the start of an era (sense B) is LIKE the start of a person's life (sense A)", so B is a metaphor.
+- For specialization the relationship is "A TYPE OF". For example, the word "oil" can refer to (A) oils in general or (B) to vegetable oil specifically: "vegetable oil (sense B) is A TYPE OF oil (sense A)", so B is a specialization. Generalization is expressed as "A SUPERCLASS OF".
+- For metonymy, the relationship is something else that is bespoke. For example, the word "banana" can be used to refer to (A) a fruit or (B) to its tree: "a banana tree (sense B) is A TREE THAT BEARS A banana fruit (sense A)", so B is a metonym.
+In cases which could either be labelled as a metaphor or as a specialization/generalization, prefer metaphor unless a straightforward hierarchical taxonomic relation holds.
+
+
+OUTPUT FORMAT
+Respond ONLY with valid JSON matching the schema: one key per sense id, each mapping to an object with a "label" and a "parent". The label values are exactly "prototype", "metonymy", "metaphor", "specialization", "generalization" (lowercase). A prototype has parent null; every other sense's parent is the id of one other sense, the sense it extends. The output must be a well-formed forest of out-trees (no cycles). No additional prose, no markdown.
